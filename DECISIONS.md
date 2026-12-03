@@ -26,6 +26,13 @@ Who: Yuval
 
 <!-- Your entries start here -->
 
+## 2026-12-03 — Frame rate: 30 fps
+- **Options:** 30 fps / 60 fps / leave it to the device default
+- **Chose:** `Application.targetFrameRate = 30`, set in Bootstrap
+- **Why:** Color Jar is a calm puzzle: most of the time nothing moves, the player is thinking. 30 fps (33.3 ms a frame) is smooth enough for tapping a jar and a short pour, and it halves the work compared with 60, so the phone stays cooler and the battery lasts longer in a 1–3 minute session. If the pour animation looks choppy on a phone, I'll raise it to 60 only while pouring.
+- **AI:** Claude explained the options from the Lesson 5 slides; I chose 30 because my game is a slow puzzle, not a runner.
+- **Who:** Seba Amasha
+
 ## 2026-11-26 — The first sink: an Extra Jar upgrade, base 80, growth 1.5, max 3
 - **Options:** extra time per level / an extra jar / a bigger coin reward per level / new jar themes
 - **Chose:** an Extra Jar upgrade. Each level of the upgrade gives one more Extra Jar use in every level. Base cost 80, growth 1.5, max level 3.

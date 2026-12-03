@@ -9,6 +9,7 @@ public class Bootstrap : MonoBehaviour
     void Awake()
     {
         DontDestroyOnLoad(gameObject); // Services survives every scene change
+        Application.targetFrameRate = 30; // calm puzzle: 30 fps is enough and saves battery and heat
 
         Services.Save = new PlayerPrefsSaveService();                 // 1 · save
         Services.Config = new ScriptableObjectConfigService(economy); // 2 · config
