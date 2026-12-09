@@ -15,6 +15,7 @@ public class SoundButton : MonoBehaviour
     public void Flip() // On Click () → SoundButton.Flip
     {
         Services.Settings.SoundOn = !Services.Settings.SoundOn;
+        _ = Services.Save.PushAsync(); // checkpoint: settings changed
         Show();
     }
 

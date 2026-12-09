@@ -7,9 +7,10 @@ public class LevelResult : MonoBehaviour
 {
     public void Win() // On Click () → LevelResult.Win
     {
-        int reward = Services.Config.Economy.coinsPerLevel; // from config, not from code
+        int reward = Services.Config.Economy.coinsPerLevel; // from config (Remote Config or the asset)
         int coins = Services.Save.GetInt("coins");
         Services.Save.SetInt("coins", coins + reward);
+        _ = Services.Save.PushAsync(); // checkpoint: level complete
         SceneManager.LoadScene("Home");
     }
 
