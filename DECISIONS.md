@@ -26,6 +26,14 @@ Who: Yuval
 
 <!-- Your entries start here -->
 
+## 2026-12-09 — Save conflict rule: unsynced progress on the phone wins, otherwise the cloud
+- **Options:** last write wins / keep the most progress / ask the player / unsynced phone progress wins, otherwise the cloud
+- **Chose:** unsynced phone progress wins, otherwise the cloud. After signing in to an account, the cloud always wins.
+- **How it works in my code:** every `SetInt` in `CloudSaveService` writes the phone first and sets a `save_dirty` flag. `PushAsync` clears the flag only when the push to Cloud Save worked. In `LoadAsync`: if the flag is set, the phone's save is pushed to the cloud; if not, the cloud's save replaces the phone's. `AccountScreen.SignIn` calls `LoadAsync(cloudWins: true)`.
+- **Why:** the two cases I care about both work. Played offline on the bus: the phone has new progress the cloud never saw, so the phone wins and nothing is lost. Reinstalled: the phone is empty and not dirty, so the cloud wins and the progress comes back. My game has no levels saved yet, so "keep the most progress" has no single number to compare, and asking the player is one more screen for a case that is rare with one phone. The risk I accept: with two phones offline at the same time, the one that syncs last wins.
+- **AI:** Claude wrote CloudSaveService with the dirty flag and explained the options from the Lesson 6 slides; I tested offline play, reinstall (clear PlayerPrefs) and sign-in, and chose this rule.
+- **Who:** Seba Amasha
+
 ## 2026-12-03 — Frame rate: 30 fps
 - **Options:** 30 fps / 60 fps / leave it to the device default
 - **Chose:** `Application.targetFrameRate = 30`, set in Bootstrap

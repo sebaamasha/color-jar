@@ -17,21 +17,34 @@ Pour colors between jars to sort each color into its own jar, and come back ever
 | `DECISIONS.md` | Every real decision the team made, and why |
 | `AGENTS.md` | Context for AI coding tools: architecture, rules, conventions |
 
-## Architecture
-Scenes, services and init order:
+## Architecture and data flow (v2)
+Bootstrap starts everything in order, then opens Home. The phone always has the fast copy; the cloud gets it at checkpoints.
 
 ```mermaid
-flowchart LR
-    B["Bootstrap<br/>scene 0, no UI"] -->|"1 · Save"| S1["ISaveService<br/>→ PlayerPrefsSaveService"]
-    B -->|"2 · Config"| S2["IConfigService<br/>→ ScriptableObjectConfigService<br/>(EconomyConfig.asset)"]
-    B -->|"3 · Settings"| S3["ISettingsService<br/>→ SettingsService (SoundOn)"]
-    S3 -->|saves through| S1
-    B -->|"then loads"| H["Home<br/>scene 1"]
-    H -->|Play| L["Level<br/>scene 2"]
-    L -->|"Win (+coins) / Lose / Back"| H
+flowchart TD
+    B["Bootstrap<br/>scene 0, no UI"] -->|"1 · Save"| CS["CloudSaveService<br/>behind ISaveService"]
+    B -->|"2 · Config (asset as default)"| CFG["ScriptableObjectConfigService<br/>EconomyConfig.asset"]
+    B -->|"3 · Settings"| SET["SettingsService (SoundOn)"]
+    B -->|"4 · Start UGS, environment 'development'<br/>anonymous sign-in"| AUTH["Authentication<br/>Player ID"]
+    AUTH -->|"5 · signed in"| RC["Remote Config<br/>coins_per_level, upgrade_base_cost,<br/>upgrade_growth (asset values are the defaults)"]
+    AUTH -->|"6 · LoadAsync, my conflict rule"| CLOUD[("Cloud Save · development<br/>key 'progress'")]
+    B -->|"7 · then loads"| H["Home"]
+
+    H -->|"Win / Upgrade / Sound"| SETINT["Services.Save.SetInt"]
+    SETINT -->|"instant, works offline"| LOCAL[("Phone: PlayerPrefs<br/>+ save_dirty flag")]
+    SETINT -->|"PushAsync at checkpoints:<br/>level won, purchase, settings, app paused"| CLOUD
+    CLOUD -.->|"offline: push fails, stays dirty,<br/>retried at the next checkpoint"| LOCAL
+
+    H --> SCR["Settings screen<br/>Player ID, sign up, sign in"]
+    SCR -->|"username + password<br/>same Player ID after reinstall"| AUTH
+    SCR -->|"LoadAsync(cloudWins)<br/>progress is back"| CLOUD
 ```
 
-Two assemblies: **Game** (Bootstrap, ScreenFlow, CoinCounter, SoundButton, UpgradeButton, LevelResult, ExtraJarsLabel, SafeAreaFitter) → **Services** (ISaveService, PlayerPrefsSaveService, IConfigService, ScriptableObjectConfigService, EconomyConfig, ISettingsService, SettingsService, Services). Services never references Game.
+Two assemblies: **Game** (Bootstrap, ScreenFlow, CoinCounter, SoundButton, UpgradeButton, LevelResult, ExtraJarsLabel, AccountScreen, SafeAreaFitter) → **Services** (ISaveService, PlayerPrefsSaveService, CloudSaveService, Ugs, IConfigService, ScriptableObjectConfigService, EconomyConfig, ISettingsService, SettingsService, Services). Services never references Game. Only Services talks to Unity Gaming Services.
+
+## Account video
+Sign in, "reinstall", sign in again, progress is back: [video](VIDEO_LINK_HERE)
+Recorded in the Unity Editor: "Edit → Clear All PlayerPrefs" stands for a reinstall (it deletes the local save and the anonymous session token, like uninstalling does).
 
 
 ## Economy
