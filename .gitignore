@@ -32,3 +32,6 @@ crashlytics-build.properties
 # Secrets: never commit signing keys
 *.keystore
 *.jks
+# Android builds and Unity build temp files
+ColorJarBuilds/
+ColorJar/.utmp/

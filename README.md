@@ -43,8 +43,14 @@ flowchart TD
 Two assemblies: **Game** (Bootstrap, ScreenFlow, CoinCounter, SoundButton, UpgradeButton, LevelResult, ExtraJarsLabel, AccountScreen, SafeAreaFitter) → **Services** (ISaveService, PlayerPrefsSaveService, CloudSaveService, Ugs, IConfigService, ScriptableObjectConfigService, EconomyConfig, ISettingsService, SettingsService, Services). Services never references Game. Only Services talks to Unity Gaming Services.
 
 ## Account video
-Sign in, "reinstall", sign in again, progress is back: [video](VIDEO_LINK_HERE)
-Recorded in the Unity Editor: "Edit → Clear All PlayerPrefs" stands for a reinstall (it deletes the local save and the anonymous session token, like uninstalling does).
+Reinstall → sign in → progress is back, on a real phone (OnePlus 11, Android, development environment): [video](https://drive.google.com/file/d/1hBDgjyyzqYXQBlnliBQ3h7Lxkj0oiIVj/view?usp=sharing)
+
+1. The game is signed in to my account and shows my coins.
+2. I uninstall the app and install it again from the APK.
+3. The new install starts as a new anonymous player with 0 coins (new Player ID on the Settings screen).
+4. I sign in with my username and password, and my coins and upgrade are back from Cloud Save.
+
+The video is a bit longer than 60 seconds because installing the APK and the phone's security scan take time.
 
 
 ## Economy
@@ -55,3 +61,4 @@ Recorded in the Unity Editor: "Edit → Clear All PlayerPrefs" stands for a rein
 
 ## Art
 Where every image comes from: [CREDITS.md](CREDITS.md)
+
