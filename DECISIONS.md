@@ -26,6 +26,18 @@ Who: Yuval
 
 <!-- Your entries start here -->
 
+## 2026-12-15 — Game Override: coins_per_level 50 vs 80
+- **Key:** `coins_per_level` in Remote Config (`development`). The game already reads it in `Ugs.LoadConfigAsync`, with `EconomyConfig` as the default.
+- **Values and for whom:** everyone keeps 50 (the Remote Config default). The override "Coins per level test" gives 80 to 50% of all players (targeting: JEXL `true`, rollout 50%), starting now, priority medium.
+- **Hypothesis:** if coins per level go from 50 to 80, players win more levels per session, because the first Extra Jar upgrade comes sooner and feels reachable.
+- **Why this key:** 50 was a guess from my economy sheet. With only 3 upgrades, more coins could also make the game too easy: players reach the max fast and have nothing left to play for. Only a test can tell which effect is bigger.
+- **Goal number:** levels won per player per day (`level_completed` with result = "won"), split by `config_assigned.coins_per_level`.
+- **Guard number:** the share of players who buy at least one upgrade (`upgrade_bought`) must not drop. If the 80 group stops buying, coins stopped meaning anything.
+- **Length:** decided before the start: at least 14 days, no peeking and stopping early. A class game will not reach enough players to be sure; the point here is the flow.
+- **What I saw while testing:** on my laptop every new anonymous player got 80; the group seems to stay with the device. My first run today, before the override existed, got 50.
+- **AI:** Claude explained Game Overrides from the Lesson 7 slides and suggested the hypothesis and the numbers; I chose the key, and the goal and guard numbers after it explained why each one matters.
+- **Who:** Seba Amasha
+
 ## 2026-12-09 — Save conflict rule: unsynced progress on the phone wins, otherwise the cloud
 - **Options:** last write wins / keep the most progress / ask the player / unsynced phone progress wins, otherwise the cloud
 - **Chose:** unsynced phone progress wins, otherwise the cloud. After signing in to an account, the cloud always wins.

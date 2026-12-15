@@ -62,3 +62,15 @@ The video is a bit longer than 60 seconds because installing the APK and the pho
 ## Art
 Where every image comes from: [CREDITS.md](CREDITS.md)
 
+
+## Analytics and Game Override (Milestone 7)
+- Event plan: [EVENTS.md](EVENTS.md) (6 custom events, parameters with types, one funnel)
+- Analytics is behind `IAnalyticsService` (`UgsAnalytics`); consent is set in Bootstrap after `Ugs.StartAsync()`.
+- Game Override "Coins per level test": `coins_per_level` = 80 for 50% of players, 50 for the rest. Every player sends `config_assigned` with the `assignmentId` and the value they got. The plan is in DECISIONS.md.
+
+### Event Browser (development)
+![Event Browser](docs/analytics/event_browser.png)
+
+### Funnel
+![Funnel](docs/analytics/funnel.png)
+
