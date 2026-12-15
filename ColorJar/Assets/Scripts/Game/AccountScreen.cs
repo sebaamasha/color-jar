@@ -24,6 +24,7 @@ public class AccountScreen : MonoBehaviour
         string error = await Ugs.SignUpAsync(usernameField.text, passwordField.text);
         if (error != null) { statusLabel.text = error; return; }
         await Services.Save.PushAsync(force: true); // make sure this account has the latest progress
+        Services.Analytics.AccountCreated();
         statusLabel.text = "Account saved. Your progress is linked to it.";
     }
 

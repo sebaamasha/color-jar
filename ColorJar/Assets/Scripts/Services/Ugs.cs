@@ -10,7 +10,7 @@ using UnityEngine;
 // Every network call is awaited and caught: offline is normal, never an error for the player.
 public static class Ugs
 {
-    struct UserAttributes { }
+    struct UserAttributes { public int levelReached; } // user.levelReached in Game Override targeting (JEXL)
     struct AppAttributes { }
 
     public static bool IsSignedIn =>
@@ -18,6 +18,9 @@ public static class Ugs
         AuthenticationService.Instance.IsSignedIn;
 
     public static string PlayerId => IsSignedIn ? AuthenticationService.Instance.PlayerId : "offline";
+
+    // Which Game Override this player got from the last Remote Config fetch ("none" if offline).
+    public static string AssignmentId { get; private set; } = "none";
 
     // Start the services in the development environment, then sign in anonymously.
     public static async Task<bool> StartAsync()
@@ -42,18 +45,21 @@ public static class Ugs
     }
 
     // Remote Config: start from a copy of the asset (the defaults), let the server override 3 values.
+    // A Game Override in the Dashboard can give some players different values for the same keys.
     public static async Task<EconomyConfig> LoadConfigAsync(EconomyConfig defaults)
     {
         var economy = UnityEngine.Object.Instantiate(defaults); // a copy, so the asset itself never changes
         if (!IsSignedIn) return economy;
         try
         {
-            await RemoteConfigService.Instance.FetchConfigsAsync(new UserAttributes(), new AppAttributes());
+            var user = new UserAttributes { levelReached = Services.Save.GetInt("level", 1) };
+            await RemoteConfigService.Instance.FetchConfigsAsync(user, new AppAttributes());
             var rc = RemoteConfigService.Instance.appConfig;
             economy.coinsPerLevel = rc.GetInt("coins_per_level", economy.coinsPerLevel);
             economy.upgradeBaseCost = rc.GetInt("upgrade_base_cost", economy.upgradeBaseCost);
             economy.upgradeGrowth = rc.GetFloat("upgrade_growth", economy.upgradeGrowth);
-            Debug.Log($"Remote Config: coins {economy.coinsPerLevel}, base {economy.upgradeBaseCost}, growth {economy.upgradeGrowth}");
+            AssignmentId = string.IsNullOrEmpty(rc.assignmentId) ? "none" : rc.assignmentId;
+            Debug.Log($"Remote Config: coins {economy.coinsPerLevel}, base {economy.upgradeBaseCost}, growth {economy.upgradeGrowth}, assignment {AssignmentId}");
         }
         catch (Exception e)
         {

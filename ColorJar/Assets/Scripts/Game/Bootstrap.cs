@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UnityConsent;
 
 // The only script in the Bootstrap scene, the first scene in the Scene List.
 // Order: local services first (the game can always play), then the cloud, then Home.
@@ -15,13 +16,20 @@ public class Bootstrap : MonoBehaviour
         Services.Save = new CloudSaveService();                       // 1 · save: phone now, cloud later
         Services.Config = new ScriptableObjectConfigService(economy); // 2 · config: the asset as default
         Services.Settings = new SettingsService(Services.Save);       // 3 · settings, saved through save
+        Services.Analytics = new UgsAnalytics();                      // 4 · analytics, behind IAnalyticsService
 
-        bool online = await Ugs.StartAsync();                         // 4 · UGS + anonymous sign-in
+        bool online = await Ugs.StartAsync();                         // 5 · UGS + anonymous sign-in
+
+        // Consent: granted at start, in development only. The real consent screen comes in the privacy lesson.
+        // Without it nothing leaves the phone.
+        EndUserConsent.SetConsentState(new ConsentState { AnalyticsIntent = ConsentStatus.Granted });
+
         if (online)
         {
-            var remote = await Ugs.LoadConfigAsync(economy);          // 5 · Remote Config on top of the asset
+            var remote = await Ugs.LoadConfigAsync(economy);          // 6 · Remote Config, maybe a Game Override
             Services.Config = new ScriptableObjectConfigService(remote);
-            await Services.Save.LoadAsync();                          // 6 · Cloud Save, with my conflict rule
+            Services.Analytics.ConfigAssigned(Ugs.AssignmentId, remote.coinsPerLevel); // which test group
+            await Services.Save.LoadAsync();                          // 7 · Cloud Save, with my conflict rule
         }
 
         Debug.Log($"Bootstrap: ready, online = {online}");

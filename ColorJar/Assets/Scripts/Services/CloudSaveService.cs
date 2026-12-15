@@ -8,7 +8,8 @@ using UgsCloudSave = Unity.Services.CloudSave.CloudSaveService;
 [Serializable]
 public class SaveData
 {
-    public int version = 1;
+    public int version = 2;   // 2: added level
+    public int level = 1;
     public int coins;
     public int extraJarLevel;
     public int soundOn = 1;
@@ -49,6 +50,7 @@ public class CloudSaveService : ISaveService
             local.SetInt("coins", data.coins);
             local.SetInt("extra_jar_level", data.extraJarLevel);
             local.SetInt("sound_on", data.soundOn);
+            local.SetInt("level", Mathf.Max(1, data.level));
             local.SetInt(DirtyKey, 0);
             Debug.Log($"Cloud Save: loaded, {data.coins} coins, saved at {data.savedAt}");
         }
@@ -69,6 +71,7 @@ public class CloudSaveService : ISaveService
                 coins = local.GetInt("coins"),
                 extraJarLevel = local.GetInt("extra_jar_level"),
                 soundOn = local.GetInt("sound_on", 1),
+                level = local.GetInt("level", 1),
                 savedAt = DateTime.UtcNow.ToString("o")
             };
             await UgsCloudSave.Instance.Data.Player.SaveAsync(new Dictionary<string, object> { { CloudKey, data } });
