@@ -6,16 +6,14 @@ using UnityEngine.SceneManagement;
 public class LevelResult : MonoBehaviour
 {
     int level;
-    float startTime;
-
     void Start()
     {
         level = Services.Save.GetInt("level", 1);
-        startTime = Time.time;
+     
         Services.Analytics.LevelStarted(level);
     }
 
-    int Seconds => Mathf.RoundToInt(Time.time - startTime);
+     int Seconds => Mathf.RoundToInt(PauseMenu.LevelSeconds); // game time, stops while paused
 
     public void Win() // On Click () → LevelResult.Win
     {

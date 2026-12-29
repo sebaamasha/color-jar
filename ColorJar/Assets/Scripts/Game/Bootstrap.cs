@@ -36,8 +36,14 @@ public class Bootstrap : MonoBehaviour
         SceneManager.LoadScene("Home"); // only now: the first screen
     }
 
-    void OnApplicationPause(bool paused)
+    void OnApplicationPause(bool paused) { if (paused) SaveNow(); }
+
+    void OnApplicationFocus(bool hasFocus) { if (!hasFocus) SaveNow(); }
+
+    void SaveNow()
     {
-        if (paused) _ = Services.Save.PushAsync(); // checkpoint: the app goes to the background
+        PlayerPrefs.Save();
+        if (Services.Save != null) _ = Services.Save.PushAsync();
+        Debug.Log("Bootstrap: saved on leave");
     }
 }
