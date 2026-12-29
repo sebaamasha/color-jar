@@ -74,3 +74,25 @@ Where every image comes from: [CREDITS.md](CREDITS.md)
 ### Funnel
 ![Funnel](docs/analytics/funnel.png)
 
+
+## When the phone interrupts
+
+Tested on a Xiaomi phone (Android 13+).
+
+- **Survives a kill:** progress is saved when the game loses focus and when it is paused (`Bootstrap.OnApplicationFocus` / `OnApplicationPause`: `PlayerPrefs.Save()` now, Cloud Save push after), not on quit.
+  Video: play, swipe the game away, open it again, the progress is there: [phone video](https://drive.google.com/file/d/1FY1WFz3obi79ObUZ_FFIE5u4DUzrmebj/view?usp=sharing)
+- **Pause on return:** coming back during a level shows a pause screen (`PauseMenu`, `Time.timeScale = 0`). The level timer adds up `Time.deltaTime`, so time away is not counted.
+- **Return reminder:** Mobile Notifications 2.5.0, channel `reminders`, the permission asked only after our own "Want a reminder?" question (after the first win). One reminder is scheduled when the player leaves, cancelled when they come back, 24 h later inside 09:00-22:00. Rule in `ReminderRule.cs` and DECISIONS.md.
+
+  ![Reminder notification on the phone](docs/interrupts/reminder_notification.png)
+
+- **Haptics through a native call:** `IHapticsService` with `AndroidHaptics` (`VibrationEffect` through `AndroidJavaObject`) on the phone and `LogHaptics` in the Editor. Vibration toggle in Settings.
+
+  | Moment | Effect |
+  |---|---|
+  | Play button | `EFFECT_TICK` |
+  | +10 coins | `EFFECT_CLICK` |
+  | Level won | 80 ms one-shot (`EFFECT_HEAVY_CLICK` was too weak to feel on the Xiaomi) |
+  | Extra Jar bought | `EFFECT_DOUBLE_CLICK` |
+
+- **Permissions:** every permission in the final manifest and who added it: [PERMISSIONS.md](PERMISSIONS.md)

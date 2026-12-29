@@ -4,7 +4,7 @@ using System;
 public static class ReminderRule
 {
     // true = fire after 10 seconds, only for testing on the phone. Set to false before submitting.
-    public static readonly bool TestMode = true;
+   public static readonly bool TestMode = false;
 
     public const string Title = "Your jars are waiting";
     public static string Text(int level) => $"Level {level} is ready to sort";

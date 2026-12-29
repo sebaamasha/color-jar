@@ -75,3 +75,18 @@ Who: Yuval
 - **Why:** I'm working alone and this is my first game, so I wanted something challenging but realistic to finish. Water Sort has simple tap controls that fit one thumb, clear levels and goals, and the main work is in the logic and the data (pour rules, win check, level data, and maybe generating solvable levels), which fits a software engineering course.
 - **AI:** Claude suggested several genres and ranked them by difficulty for a solo beginner; I compared them and chose Water Sort myself.
 - **Who:** Seba Amasha
+## 2026-12-29: When we ask for the notification permission, and the reminder rule
+
+**Context:** On Android 13+ the system can ask for notifications only twice. A "Don't allow" at the first launch, before the player knows the game, loses the reminder for good.
+
+**Decision: when we ask**
+- Never at launch. Our own question "Want a reminder when your jars are waiting?" shows on Home only after the first level is won.
+- "Yes" opens the system dialog. "Not now" uses no system ask, and we ask again after 3 more levels.
+- If the system answer is "Don't allow", we don't ask again.
+
+**Decision: the reminder rule**
+- When: one reminder, scheduled when the player leaves the game (OnApplicationPause(true)), 24 hours later, moved into awake hours 09:00-22:00. Cancelled when the player comes back.
+- Text: title "Your jars are waiting", text "Level N is ready to sort" (the level they are on, so it is true).
+- How often: at most one a day. We cancel before we schedule, so reminders never stack. Inexact time, so no SCHEDULE_EXACT_ALARM.
+
+**Trade-off:** fewer players see the system dialog, but the ones who do have already said yes once, so more of them allow it.

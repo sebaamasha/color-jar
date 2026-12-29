@@ -30,6 +30,14 @@ public class AndroidHaptics : IHapticsService
 
         try
         {
+	    if (kind == Haptic.Win)
+            {
+                // EFFECT_HEAVY_CLICK is too weak on some phones (felt nothing on a Xiaomi),
+                // so the big moment gets a short 80 ms buzz instead
+                using var buzz = effects.CallStatic<AndroidJavaObject>("createOneShot", 80L, -1);
+                vibrator.Call("vibrate", buzz);
+                return;
+            }
             int id = effects.GetStatic<int>(name);
             using var effect = effects.CallStatic<AndroidJavaObject>("createPredefined", id);
             vibrator.Call("vibrate", effect);
