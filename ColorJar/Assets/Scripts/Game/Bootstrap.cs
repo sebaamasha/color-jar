@@ -22,7 +22,15 @@ public class Bootstrap : MonoBehaviour
 	#else
         	Services.Notifications = new LogNotifications(); // the Editor has no Android
 	#endif
+	
+	 // Both are MonoBehaviours on the Bootstrap object, so they get Update and Invoke
+	#if UNITY_ANDROID && !UNITY_EDITOR
+  	     Services.Ads = gameObject.AddComponent<AdMobAdsService>();
+	#else
+   	     Services.Ads = gameObject.AddComponent<DummyAdsService>(); // the Editor has no ad SDK
+	#endif
 
+        Services.Ads.Initialize(); // once, at launch
         Services.Notifications.Init();
         Services.Notifications.CancelAll(); // the player is back, old reminders are not true anymore
 	#if UNITY_ANDROID && !UNITY_EDITOR
