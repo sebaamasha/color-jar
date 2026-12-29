@@ -28,6 +28,7 @@ public class UpgradeButton : MonoBehaviour
         coins.Add(-price);                      // the sink: coins out
         Services.Save.SetInt(Key, Level + 1);   // remembered after closing the app
         Services.Analytics.UpgradeBought(Level, price, Services.Save.GetInt("coins"));
+        Services.Haptics.Play(Haptic.Unlock);
         _ = Services.Save.PushAsync();          // checkpoint: a purchase goes to the cloud right away
         Show();
     }

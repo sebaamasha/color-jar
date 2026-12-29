@@ -25,6 +25,11 @@ public class Bootstrap : MonoBehaviour
 
         Services.Notifications.Init();
         Services.Notifications.CancelAll(); // the player is back, old reminders are not true anymore
+	#if UNITY_ANDROID && !UNITY_EDITOR
+        	Services.Haptics = new AndroidHaptics();
+	#else
+    	    Services.Haptics = new LogHaptics(); // the Editor has no Java
+	#endif
 
         bool online = await Ugs.StartAsync();                         // 5 · UGS + anonymous sign-in
 

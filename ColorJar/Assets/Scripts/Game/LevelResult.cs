@@ -21,6 +21,7 @@ public class LevelResult : MonoBehaviour
         Services.Save.SetInt("coins", Services.Save.GetInt("coins") + reward);
         Services.Save.SetInt("level", level + 1);
         Services.Analytics.LevelCompleted(level, true, reward, Seconds);
+        Services.Haptics.Play(Haptic.Win);
         _ = Services.Save.PushAsync(); // checkpoint: level complete
         SceneManager.LoadScene("Home");
     }

@@ -16,6 +16,7 @@ public class CoinCounter : MonoBehaviour
 
     public void AddTestCoins() // the test button: On Click () → CoinCounter.AddTestCoins
     {
+        Services.Haptics.Play(Haptic.Click);
         Add(Services.Config.Economy.testCoinsAmount); // the amount comes from config
     }
 
