@@ -17,6 +17,14 @@ public class Bootstrap : MonoBehaviour
         Services.Config = new ScriptableObjectConfigService(economy); // 2 · config: the asset as default
         Services.Settings = new SettingsService(Services.Save);       // 3 · settings, saved through save
         Services.Analytics = new UgsAnalytics();                      // 4 · analytics, behind IAnalyticsService
+	#if UNITY_ANDROID && !UNITY_EDITOR
+        	Services.Notifications = new AndroidNotifications();
+	#else
+        	Services.Notifications = new LogNotifications(); // the Editor has no Android
+	#endif
+
+        Services.Notifications.Init();
+        Services.Notifications.CancelAll(); // the player is back, old reminders are not true anymore
 
         bool online = await Ugs.StartAsync();                         // 5 · UGS + anonymous sign-in
 
@@ -36,7 +44,18 @@ public class Bootstrap : MonoBehaviour
         SceneManager.LoadScene("Home"); // only now: the first screen
     }
 
-    void OnApplicationPause(bool paused) { if (paused) SaveNow(); }
+     void OnApplicationPause(bool paused)
+    {
+        if (paused)
+        {
+            SaveNow();
+            Services.Notifications?.ScheduleReminder(Services.Save.GetInt("level", 1));
+        }
+        else
+        {
+            Services.Notifications?.CancelAll();
+        }
+    }
 
     void OnApplicationFocus(bool hasFocus) { if (!hasFocus) SaveNow(); }
 

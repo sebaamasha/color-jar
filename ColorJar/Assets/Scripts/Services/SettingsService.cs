@@ -1,17 +1,25 @@
-// SettingsService.cs: settings saved through ISaveService, never PlayerPrefs directly
+// SettingsService.cs: settings stored through ISaveService
 public class SettingsService : ISettingsService
 {
-    const string SoundKey = "sound_on";
     readonly ISaveService save;
 
-    public SettingsService(ISaveService save)
-    {
-        this.save = save;
-    }
+    public SettingsService(ISaveService save) { this.save = save; }
 
     public bool SoundOn
     {
-        get => save.GetInt(SoundKey, 1) == 1;  // sound is on by default
-        set => save.SetInt(SoundKey, value ? 1 : 0);
+        get => save.GetInt("sound_on", 1) == 1;
+        set => save.SetInt("sound_on", value ? 1 : 0);
+    }
+
+    public bool VibrationOn
+    {
+        get => save.GetInt("vibration_on", 1) == 1;
+        set => save.SetInt("vibration_on", value ? 1 : 0);
+    }
+
+    public bool RemindersOn
+    {
+        get => save.GetInt("reminders_on", 0) == 1;
+        set => save.SetInt("reminders_on", value ? 1 : 0);
     }
 }
