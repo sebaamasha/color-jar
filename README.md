@@ -96,3 +96,12 @@ Tested on a Xiaomi phone (Android 13+).
   | Extra Jar bought | `EFFECT_DOUBLE_CLICK` |
 
 - **Permissions:** every permission in the final manifest and who added it: [PERMISSIONS.md](PERMISSIONS.md)
+
+## Rewarded ad
+
+- **SDK:** Google Mobile Ads for Unity 11.8.0 from OpenUPM, pinned. Notes, steps and the clean pull check: [INTEGRATION.md](INTEGRATION.md)
+- **Test IDs only:** Google's sample app ID and test rewarded unit. No real AdMob IDs in the repo.
+- **Ads service:** `IAdsService`, registered in Bootstrap. `AdMobAdsService` on Android (the only file with Google's `using` lines), `DummyAdsService` in the Editor.
+- **Placement:** "Watch ad: +N coins" on Home, after the first won level. Off until an ad is ready, coins only in the reward callback, the next ad loads after the last one closes. Why it sits there: DECISIONS.md.
+- **Video (phone):** tap, test ad, coins: [rewarded ad video](https://drive.google.com/file/d/1ZjdNw3QeYnoRMzff4H--RXD5uy4dAKrO/view?usp=sharing)
+- **What the SDK added to the manifest:** [PERMISSIONS.md](PERMISSIONS.md)

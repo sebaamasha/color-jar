@@ -90,3 +90,16 @@ Who: Yuval
 - How often: at most one a day. We cancel before we schedule, so reminders never stack. Inexact time, so no SCHEDULE_EXACT_ALARM.
 
 **Trade-off:** fewer players see the system dialog, but the ones who do have already said yes once, so more of them allow it.
+
+## 2026-12-30: Where the rewarded ad sits, and why
+
+**Context:** Milestone 9 adds one rewarded ad. It must be a choice, not something that interrupts the puzzle.
+
+**Decision:**
+- A "Watch ad: +N coins" button on Home. N is the coins of one won level (`coins_per_level` from Remote Config, so 50 or 80 in the Game Override test).
+- It shows only after the first level is won, so never at the first launch, and it sits between rounds, not inside a level.
+- The button is off until an ad is loaded. Coins are paid only in the reward callback; closing early pays nothing. The next ad loads after the last one closes.
+
+**Why:** coins buy the Extra Jar upgrade, so an ad is a shortcut to the next upgrade, not a way around playing. Paying the same as one level, not more, keeps playing the best way to earn.
+
+**Trade-off:** a "double coins after a win" offer would be seen more often (it is shown at the moment of the win), but it needs a win screen we don't have yet. We may move it there in the final game.
