@@ -26,6 +26,22 @@ Who: Yuval
 
 <!-- Your entries start here -->
 
+## 2026-12-30 — Where the rewarded ad sits
+
+- **Options:** a "Watch ad" button on Home / "double coins" on a win screen / an ad at launch
+- **Chose:** a "Watch ad: +N coins" button on Home, shown only after the first won level. N = the coins of one won level (`coins_per_level`, so 50 or 80 in the Game Override test). Off until an ad is loaded, coins only in the reward callback, the next ad loads after the last one closes.
+- **Why:** the player chooses it, it sits between rounds and never at the first launch. Coins buy the Extra Jar, so the ad is a shortcut to the next upgrade, but it pays the same as one level, so playing stays the best way to earn. "Double coins after a win" would be seen more, but we have no win screen yet; we may move it there in the final game.
+- **AI:** Claude suggested the Home button and "reward = one level" from the Lesson 9 slides; I agreed after it explained the trade-off with a win screen.
+- **Who:** Seba Amasha
+
+## 2026-12-29 — When we ask for the notification permission, and the reminder rule
+
+- **Options:** ask at the first launch / ask after our own question at a good moment
+- **Chose:** never at launch. Our own question "Want a reminder when your jars are waiting?" shows on Home only after the first level is won. "Yes" opens the system dialog; "Not now" uses no system ask and we ask again after 3 more levels; after a system "Don't allow" we don't ask again.
+- **Reminder rule:** one reminder, scheduled when the player leaves (`OnApplicationPause(true)`), 24 hours later, moved into awake hours 09:00-22:00, cancelled when the player comes back. Title "Your jars are waiting", text "Level N is ready to sort". At most one a day: we cancel before we schedule, so reminders never stack. Inexact time, so no `SCHEDULE_EXACT_ALARM`.
+- **Why:** on Android 13+ the system can ask only twice. A "Don't allow" at launch, before the player knows the game, loses the reminder for good. Players who already said yes to our question allow it more often.
+- **AI:** Claude explained the rules from the Lesson 8 slides and suggested the timing and the text; I accepted them.
+- **Who:** Seba Amasha
 ## 2026-12-15 — Game Override: coins_per_level 50 vs 80
 - **Key:** `coins_per_level` in Remote Config (`development`). The game already reads it in `Ugs.LoadConfigAsync`, with `EconomyConfig` as the default.
 - **Values and for whom:** everyone keeps 50 (the Remote Config default). The override "Coins per level test" gives 80 to 50% of all players (targeting: JEXL `true`, rollout 50%), starting now, priority medium.
@@ -75,31 +91,4 @@ Who: Yuval
 - **Why:** I'm working alone and this is my first game, so I wanted something challenging but realistic to finish. Water Sort has simple tap controls that fit one thumb, clear levels and goals, and the main work is in the logic and the data (pour rules, win check, level data, and maybe generating solvable levels), which fits a software engineering course.
 - **AI:** Claude suggested several genres and ranked them by difficulty for a solo beginner; I compared them and chose Water Sort myself.
 - **Who:** Seba Amasha
-## 2026-12-29: When we ask for the notification permission, and the reminder rule
 
-**Context:** On Android 13+ the system can ask for notifications only twice. A "Don't allow" at the first launch, before the player knows the game, loses the reminder for good.
-
-**Decision: when we ask**
-- Never at launch. Our own question "Want a reminder when your jars are waiting?" shows on Home only after the first level is won.
-- "Yes" opens the system dialog. "Not now" uses no system ask, and we ask again after 3 more levels.
-- If the system answer is "Don't allow", we don't ask again.
-
-**Decision: the reminder rule**
-- When: one reminder, scheduled when the player leaves the game (OnApplicationPause(true)), 24 hours later, moved into awake hours 09:00-22:00. Cancelled when the player comes back.
-- Text: title "Your jars are waiting", text "Level N is ready to sort" (the level they are on, so it is true).
-- How often: at most one a day. We cancel before we schedule, so reminders never stack. Inexact time, so no SCHEDULE_EXACT_ALARM.
-
-**Trade-off:** fewer players see the system dialog, but the ones who do have already said yes once, so more of them allow it.
-
-## 2026-12-30: Where the rewarded ad sits, and why
-
-**Context:** Milestone 9 adds one rewarded ad. It must be a choice, not something that interrupts the puzzle.
-
-**Decision:**
-- A "Watch ad: +N coins" button on Home. N is the coins of one won level (`coins_per_level` from Remote Config, so 50 or 80 in the Game Override test).
-- It shows only after the first level is won, so never at the first launch, and it sits between rounds, not inside a level.
-- The button is off until an ad is loaded. Coins are paid only in the reward callback; closing early pays nothing. The next ad loads after the last one closes.
-
-**Why:** coins buy the Extra Jar upgrade, so an ad is a shortcut to the next upgrade, not a way around playing. Paying the same as one level, not more, keeps playing the best way to earn.
-
-**Trade-off:** a "double coins after a win" offer would be seen more often (it is shown at the moment of the win), but it needs a win screen we don't have yet. We may move it there in the final game.
